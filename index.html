@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>lockcheatts external - Red 1.5s</title>
+    <style>
+        :root {
+            --bg-dark: #000;
+            --panel-bg: #100505; 
+            --sidebar-bg: #0a0303;
+            --accent: #ff0000; /* Vermelho vibrante */
+            --text-main: #ffffff;
+            --text-dim: #777;
+            --error: #ff4d4d;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        /* --- TELA DE LOGIN --- */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .login-card {
+            background: var(--panel-bg);
+            padding: 35px;
+            border-radius: 20px;
+            border: 2px solid var(--accent);
+            text-align: center;
+            width: 300px;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
+        }
+
+        .login-card h2 { color: var(--accent); margin: 0 0 10px 0; letter-spacing: 2px; }
+        .login-card p { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 25px; }
+
+        .key-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,0,0,0.2);
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .btn-entrar {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.2);
+        }
+
+        /* --- PAINEL PRINCIPAL --- */
+        .container {
+            display: none; 
+            width: 330px;
+            height: 440px;
+            background-color: var(--panel-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .sidebar {
+            width: 65px;
+            background-color: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 25px;
+            gap: 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: 0.3s;
+            color: var(--text-dim);
+            font-size: 1.2rem;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+        }
+
+        .content { flex: 1; padding: 20px; }
+        .tab-page { display: none; }
+        .tab-page.active { display: block; }
+
+        h2.tab-title { font-size: 1.1rem; margin: 0 0 20px 0; color: var(--accent); }
+
+        .item-list {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .item-list.active { border-color: var(--accent); background: rgba(255, 0, 0, 0.05); }
+        .status-txt { font-size: 0.65rem; color: var(--text-dim); }
+        .item-list.active .status-txt { color: var(--accent); text-shadow: 0 0 5px var(--accent); }
+
+        #global-loader {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--panel-bg);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 0, 0, 0.1);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .btn-continue {
+            display: none;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        .btn-inject {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .copyright { text-align: center; margin-top: 30px; font-size: 0.7rem; color: var(--accent); opacity: 0.7; }
+    </style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="login-card">
+        <h2>LOGIN</h2>
+        <p>Insira sua chave de acesso</p>
+        <input type="text" id="pass-input" class="key-input" placeholder="SENHA AQUI">
+        <button class="btn-entrar" onclick="verificarAcesso()">ENTRAR</button>
+        <p id="error-msg" style="color: var(--error); font-size: 0.7rem; margin-top: 10px; display: none;">SENHA INCORRETA!</p>
+    </div>
+</div>
+
+<div class="container" id="main-panel">
+    <div id="global-loader">
+        <div class="spinner" id="loader-icon"></div>
+        <span id="loader-text" style="margin-top:15px; font-size:0.8rem; color:var(--accent);">PROCESSANDO...</span>
+        <button class="btn-continue" id="continue-btn" onclick="closeLoader()">CONTINUE</button>
+    </div>
+
+    <div class="sidebar">
+        <div class="tab-btn active" onclick="openTab(this, 'aba1')">🎯</div>
+        <div class="tab-btn" onclick="openTab(this, 'aba2')">🛡️</div>
+        <div class="tab-btn" onclick="openTab(this, 'aba3')">⚙️</div>
+        <div class="tab-btn" onclick="openTab(this, 'aba4')">➕</div>
+    </div>
+
+    <div class="content">
+        <div id="aba1" class="tab-page active">
+            <h2 class="tab-title">Aimbot</h2>
+            <div class="item-list" onclick="triggerAction(this)"><span>Aim Lock</span><b class="status-txt">OFF</b></div>
+            <div class="item-list" onclick="triggerAction(this)"><span>Aim Precisão</span><b class="status-txt">OFF</b></div>
+            <div class="item-list" onclick="triggerAction(this)"><span>Aim Force</span><b class="status-txt">OFF</b></div>
+            <div class="item-list" onclick="triggerAction(this)"><span>Aim Calibre</span><b class="status-txt">OFF</b></div>
+        </div>
+
+        <div id="aba2" class="tab-page">
+            <h2 class="tab-title">Otimização</h2>
+            <div class="item-list" onclick="triggerAction(this)"><span>Force 120 FPS</span><b class="status-txt">OFF</b></div>
+            <div class="item-list" onclick="triggerAction(this)"><span>Otimizar FF</span><b class="status-txt">OFF</b></div>
+        </div>
+
+        <div id="aba3" class="tab-page">
+            <h2 class="tab-title">Ajustes</h2>
+            <div class="item-list" onclick="triggerAction(this)"><span>Ativar FOV</span><b class="status-txt">OFF</b></div>
+            <div style="background:rgba(255,0,0,0.05); padding:15px; border-radius:12px; border:1px solid rgba(255,0,0,0.2);">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:10px;">
+                    <span>Ajustar FOV</span>
+                    <span id="fov-n" style="color:var(--accent);">130</span>
+                </div>
+                <input type="range" min="0" max="259" value="130" style="width:100%; accent-color:var(--accent);" oninput="document.getElementById('fov-n').innerText=this.value">
+            </div>
+        </div>
+
+        <div id="aba4" class="tab-page">
+            <h2 class="tab-title">Injeção</h2>
+            <button class="btn-inject" onclick="triggerAction(null, 'com.dts.freefireth')">INJETAR FF NORMAL</button>
+            <button class="btn-inject" onclick="triggerAction(null, 'com.dts.freefiremax')">INJETAR FF MAX</button>
+            <div class="copyright"><b>@lockcheatts external</b><br>by:GER | SHARKXZ</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function verificarAcesso() {
+        const senhaCorreta = "LOCKCHEATTS-6547Q";
+        const input = document.getElementById('pass-input').value.trim();
+        const erro = document.getElementById('error-msg');
+
+        if (input === senhaCorreta) {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-panel').style.display = 'flex';
+        } else {
+            erro.style.display = 'block';
+            setTimeout(() => { erro.style.display = 'none'; }, 2000);
+        }
+    }
+
+    let currentElement = null;
+    let currentPkg = null;
+
+    function openTab(btn, id) {
+        document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(id).classList.add('active');
+    }
+
+    function triggerAction(el, pkg = null) {
+        currentElement = el;
+        currentPkg = pkg;
+        const loader = document.getElementById('global-loader');
+        const icon = document.getElementById('loader-icon');
+        const text = document.getElementById('loader-text');
+        const btn = document.getElementById('continue-btn');
+
+        loader.style.display = 'flex';
+        icon.style.display = 'block';
+        text.innerText = "AGUARDE...";
+        btn.style.display = 'none';
+
+        setTimeout(() => {
+            icon.style.display = 'none';
+            text.innerText = "PRONTO!";
+            btn.style.display = 'block';
+        }, 1500);
+    }
+
+    function closeLoader() {
+        document.getElementById('global-loader').style.display = 'none';
+        if (currentElement) {
+            currentElement.classList.toggle('active');
+            const txt = currentElement.querySelector('.status-txt');
+            txt.innerText = currentElement.classList.contains('active') ? "ON" : "OFF";
+        }
+        if (currentPkg) {
+            window.location.href = "intent://#Intent;scheme=android-app;package=" + currentPkg + ";end";
+        }
+        currentElement = null;
+        currentPkg = null;
+    }
+</script>
+
+</body>
+</html>
